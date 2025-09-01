@@ -1,0 +1,30 @@
+<div class="container mt-4">
+  <h2 class="text-center mb-4">📊 Dashboard</h2>
+
+  <div class="row">
+    <!-- Pie Chart -->
+    <div class="col-md-6 mb-4">
+      <div class="card p-3 shadow rounded">
+        <h5 class="text-center">Department Distribution (Pie)</h5>
+        <apx-chart
+          [series]="pieChartOptions.series!"
+          [chart]="pieChartOptions.chart!"
+          [labels]="pieChartOptions.labels!"
+          [responsive]="pieChartOptions.responsive!">
+        </apx-chart>
+      </div>
+    </div>
+
+    <!-- Bar Chart -->
+    <div class="col-md-6 mb-4">
+      <div class="card p-3 shadow rounded">
+        <h5 class="text-center">Departments by Type (Bar)</h5>
+        <apx-chart
+          [series]="barChartOptions.series!"
+          [chart]="barChartOptions.chart!"
+          [xaxis]="barChartOptions.xaxis!">
+        </apx-chart>
+      </div>
+    </div>
+  </div>
+</div>

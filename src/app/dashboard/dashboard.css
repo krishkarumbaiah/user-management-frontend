@@ -1,0 +1,12 @@
+/*dashboard*/
+
+.btn-dashboard {
+  background-color: #6f42c1; /* purple */
+  color: white;
+  border: none;
+}
+
+.btn-dashboard:hover {
+  background-color: #5a32a3; /* darker purple on hover */
+  color: white;
+}

@@ -1,0 +1,240 @@
+<div class="container mt-4">
+  <mat-card class="user-card">
+    <!-- Page Header -->
+    <mat-card-header class="page-header">
+      <mat-card-title>Employee Management</mat-card-title>
+      
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Action Buttons -->
+      <section class="action-buttons mb-3">
+        @if (canEdit) {
+          <button mat-raised-button color="primary" (click)="openAddForm()">
+            <mat-icon>add</mat-icon>
+            Add User
+          </button>
+        }
+
+        <div class="export-buttons">
+          <button mat-stroked-button (click)="exportToCSV()">
+            <mat-icon>download</mat-icon> CSV
+          </button>
+          <button mat-stroked-button (click)="exportToExcel()">
+            <mat-icon>download</mat-icon> Excel
+          </button>
+          <button mat-stroked-button (click)="exportToPDF()">
+            <mat-icon>download</mat-icon> PDF
+          </button>
+        </div>
+      </section>
+
+      <!-- User Form -->
+      @if (showForm && canEdit) {
+        <mat-card class="form-card mb-4">
+          <mat-card-header>
+            <mat-card-title>
+              {{ isEditing ? 'Edit User' : 'Add New User' }}
+            </mat-card-title>
+          </mat-card-header>
+
+          <mat-card-content>
+            <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
+              <!-- Row 1 -->
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="form-field">
+                  <mat-label>Username</mat-label>
+                  <input matInput formControlName="username" placeholder="Enter username" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="form-field">
+                  <mat-label>Email</mat-label>
+                  <input matInput formControlName="email" placeholder="Enter email" />
+                </mat-form-field>
+              </div>
+
+              <!-- Row 2 -->
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="form-field">
+                  <mat-label>Role</mat-label>
+                  <mat-select formControlName="role">
+                    <mat-option value="User">User</mat-option>
+                    <mat-option value="HR">HR</mat-option>
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="form-field">
+                  <mat-label>Status</mat-label>
+                  <mat-select formControlName="isActive">
+                    <mat-option [value]="true">Active</mat-option>
+                    <mat-option [value]="false">Inactive</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+
+              <!-- Profile Image Upload -->
+              <div class="profile-image-section">
+                <label class="profile-image-label">Profile Picture (Optional)</label>
+                <div class="image-upload-container">
+                  @if (imagePreview) {
+                    <div class="image-preview">
+                      <img [src]="imagePreview" alt="Profile preview" class="preview-image" />
+                      <button mat-icon-button class="remove-image" (click)="removeImage()" type="button">
+                        <mat-icon>close</mat-icon>
+                      </button>
+                    </div>
+                  } @else {
+                    <div class="upload-placeholder" (click)="fileInput.click()">
+                      <mat-icon>person</mat-icon>
+                      <p>Click to upload profile picture</p>
+                    </div>
+                  }
+                  <input #fileInput type="file" accept="image/*" (change)="onFileSelected($event)" hidden />
+
+                  <div class="upload-actions">
+                    <button mat-stroked-button type="button" (click)="fileInput.click()">
+                      <mat-icon>upload</mat-icon>
+                      {{ imagePreview ? 'Change Picture' : 'Choose Picture' }}
+                    </button>
+                    @if (selectedFile && !uploadingImage) {
+                      <button mat-raised-button color="accent" type="button" (click)="uploadFile()">
+                        <mat-icon>cloud_upload</mat-icon>
+                        Upload to Server
+                      </button>
+                    }
+                    @if (uploadingImage) {
+                      <button mat-raised-button color="accent" disabled>
+                        <mat-icon>hourglass_empty</mat-icon>
+                        Uploading...
+                      </button>
+                    }
+                  </div>
+                  @if (imageError) {
+                    <div class="image-error">{{ imageError }}</div>
+                  }
+                </div>
+              </div>
+
+              <!-- Form Actions -->
+              <div class="form-actions">
+                <button mat-raised-button color="primary" type="submit" [disabled]="userForm.invalid">
+                  {{ isEditing ? 'Update' : 'Create' }} User
+                </button>
+                <button mat-button type="button" (click)="closeForm()">Cancel</button>
+              </div>
+            </form>
+          </mat-card-content>
+        </mat-card>
+      }
+
+      <!-- User Table with Drag & Drop -->
+      <section class="table-container">
+  <div class="table-wrapper mat-elevation-8">
+    <table
+      mat-table
+      [dataSource]="users"
+      class="custom-table"
+      cdkDropList
+      [cdkDropListData]="users"
+      (cdkDropListDropped)="drop($event)"
+    >
+      <!-- Drag Handle -->
+      <ng-container matColumnDef="drag">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let user" cdkDrag>
+          <mat-icon class="drag-handle" cdkDragHandle>drag_handle</mat-icon>
+        </td>
+      </ng-container>
+
+      <!-- Profile Image -->
+      <ng-container matColumnDef="profileImage">
+        <th mat-header-cell *matHeaderCellDef>Photo</th>
+        <td mat-cell *matCellDef="let user">
+          @if (user.profileImage) {
+            <img [src]="user.profileImage" alt="Profile" class="table-profile-image" />
+          } @else {
+            <div class="table-profile-placeholder">
+              <mat-icon>person</mat-icon>
+            </div>
+          }
+        </td>
+      </ng-container>
+
+      <!-- ID -->
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>ID</th>
+        <td mat-cell *matCellDef="let user">{{ user.id }}</td>
+      </ng-container>
+
+      <!-- Username -->
+      <ng-container matColumnDef="username">
+        <th mat-header-cell *matHeaderCellDef>Username</th>
+        <td mat-cell *matCellDef="let user">{{ user.username }}</td>
+      </ng-container>
+
+      <!-- Email -->
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef>Email</th>
+        <td mat-cell *matCellDef="let user">{{ user.email }}</td>
+      </ng-container>
+
+      <!-- Role -->
+      <ng-container matColumnDef="role">
+        <th mat-header-cell *matHeaderCellDef>Role</th>
+        <td mat-cell *matCellDef="let user">
+          <span class="role-badge" [ngClass]="user.role?.toLowerCase()">{{ user.role }}</span>
+        </td>
+      </ng-container>
+
+      <!-- Status -->
+      <ng-container matColumnDef="isActive">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let user">
+          <span class="status-badge" [ngClass]="user.isActive ? 'active' : 'inactive'">
+            {{ user.isActive ? 'Active' : 'Inactive' }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Actions -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let user">
+          @if (canEdit) {
+            <button mat-icon-button color="primary" (click)="openEditForm(user)" matTooltip="Edit">
+              <mat-icon>edit</mat-icon>
+            </button>
+          }
+          @if (canDelete) {
+            <button mat-icon-button color="warn" (click)="deleteUser(user.id)" matTooltip="Delete">
+              <mat-icon>delete</mat-icon>
+            </button>
+          }
+          @if (!canEdit && !canDelete) {
+            <span class="text-muted">View Only</span>
+          }
+        </td>
+      </ng-container>
+
+      <!-- Table Rows -->
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr
+        mat-row
+        *matRowDef="let row; columns: displayedColumns;"
+        class="custom-row"
+        cdkDrag
+      ></tr>
+    </table>
+  </div>
+
+  @if (!users.length) {
+    <div class="no-data">
+      <mat-icon>people_outline</mat-icon>
+      <p>No users found</p>
+    </div>
+  }
+</section>
+
+    </mat-card-content>
+  </mat-card>
+</div>

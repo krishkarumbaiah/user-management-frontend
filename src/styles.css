@@ -1,1 +1,81 @@
-/* You can add global styles to this file, and also import other style files */
+/* Navbar background */
+.navbar {
+  background: linear-gradient(135deg, #f30049, #6a11cb) !important; /* Blue → Purple gradient */
+  padding: 12px 25px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  backdrop-filter: blur(8px); /* Slight glass effect */
+  position: relative;
+  z-index: 1000;
+  transition: all 0.3s ease;
+}
+
+/* Navbar brand text */
+.navbar-brand {
+  font-weight: bold;
+  font-size: 1.6rem;
+  color: #fff !important;
+  text-shadow: 1px 2px 6px rgba(0,0,0,0.3);
+}
+
+/* Navbar links */
+.navbar-nav .nav-link {
+  color: #f0f0f0 !important;
+  margin: 0 10px;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.navbar-nav .nav-link:hover {
+  color: #ffd700 !important; /* Gold hover */
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* Buttons inside navbar (like Login/Logout/Register) */
+.navbar .btn {
+  border-radius: 25px; /* more rounded */
+  padding: 8px 18px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  background: #ffffff;
+  color: #2575fc;
+  border: none;
+  cursor: pointer;
+  transition: all 0.25s ease-in-out;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15); /* pop effect */
+}
+
+.navbar .btn:hover {
+  transform: translateY(-4px) scale(1.08); /* stronger lift */
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  background: #ffd700;
+  color: #000;
+}
+
+/* Active link highlight */
+.navbar-nav .nav-link.active {
+  color: #ffd700 !important;
+  font-weight: 600;
+  text-shadow: 0 0 5px #ffd700;
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  .navbar {
+    padding: 15px 20px;
+    border-radius: 10px;
+  }
+  .navbar-nav .nav-link {
+    margin: 5px 0;
+    display: block;
+    text-align: center;
+  }
+  .navbar .btn {
+    width: 100%;
+    margin-top: 8px;
+  }
+}
